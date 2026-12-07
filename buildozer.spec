@@ -17,9 +17,6 @@ android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.allow_backup = True
 
-icon.filename = icon.png
-presplash.filename = presplash.png
-android.presplash_color = #0b0f1f
 
 [buildozer]
 log_level = 2
