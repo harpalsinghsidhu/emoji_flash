@@ -1,6 +1,7 @@
 """Emoji Flash - memorize the emojis, then tap them before time runs out.
 Touch-only Kivy game. Put NotoEmoji-Regular.ttf next to main.py (see FONT)."""
 import math, os, random, struct, wave
+from kivy.base import ExceptionHandler, ExceptionManager
 from kivy.app import App
 from kivy.animation import Animation
 from kivy.clock import Clock 
@@ -11,7 +12,8 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label 
 from kivy.utils import get_color_from_hex as hexc 
 
-FONT = "NotoEmoji-Regular.ttf"          # monochrome emoji font, bundle it
+_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NotoEmoji-Regular.ttf")
+FONT = _f if os.path.exists(_f) else "Roboto"
 EMOJI = list("😀😎🤖👻🎃🐱🐶🦊🐼🐸🍕🍔🍩🍎🚀⚽🎸💎🔥🌙⭐🌈🍀🎈")
 START_TIME, WRONG_PENALTY, ROUND_BONUS = 20.0, 2.0, 3.0
 Window.clearcolor = hexc("#0b0f1f")
@@ -109,7 +111,7 @@ class Game(FloatLayout):
         return super().on_touch_down(t)
         
     def new_game(self):
-        self.level, self.time, self.store = 1, START_TIME, 0
+        self.level, self.time, self.score = 1, START_TIME, 0
         self.start_btn.opacity = 0
         self.show.opacity = self.bar.opacity = 1
         Clock.unschedule(self.tick)
@@ -217,11 +219,29 @@ class Game(FloatLayout):
             a.start(p)
             
             
+class Catch(ExceptionHandler):
+    def handle_exception(self, exc):
+        import traceback
+        Window.add_widget(Label(text=traceback.format_exc()[-900:], font_size="11sp",
+                                halign="left", valign="top", size=Window.size,
+                                text_size=(Window.width - 20, Window.height - 20)))
+        return ExceptionManager.PASS
+
+
+ExceptionManager.add_handler(Catch())
+
+
 class EmojiFlashApp(App):
     def build(self):
-        return Game()
-        
-        
+        try:
+            return Game()
+        except Exception:
+            import traceback
+            return Label(text=traceback.format_exc(), font_size="12sp",
+                         halign="left", valign="top",
+                         text_size=(Window.width - 20, None))
+                         
+
 if __name__ == "__main__":
     EmojiFlashApp().run()
     
