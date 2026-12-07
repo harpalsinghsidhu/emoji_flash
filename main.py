@@ -19,6 +19,7 @@ Window.clearcolor = hexc("#0b0f1f")
 
 def make_sounds(folder):
     """Create tiny wav beeps so no asset files are needed."""
+    os.makedirs(folder, exist_ok=True)
     specs = {"ok": (880, .09), "bad": (150, .25), "win": (1200, .25), "over": (90, .6)}
     out = {}
     for name, (freq, dur) in specs.items():
