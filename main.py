@@ -196,9 +196,11 @@ class Game(FloatLayout):
         
     # ---- visual effects ----------------------------------------------
     def shake(self):
-        x = self.grid.pos_hint["center_x"]
-        a = Animation(pos_hint={"center_x": x + .02}, d=.04) + Animation(pos_hint={"center_x": x - .02}, d=.04) \
-            + Animation(pos_hint={"center_x": x}, d=.04)
+        x, y = self.grid.pos_hint["center_x"], self.grid.pos_hint["y"]
+        x, y = self.grid.pos_hint["center_x"], self.grid.pos_hint["y"]
+        a = (Animation(pos_hint={"center_x": x + .02, "y": y}, d=.04)
+             + Animation(pos_hint={"center_x": x - .02, "y": y}, d=.04)
+             + Animation(pos_hint={"center_x": x, "y": y}, d=.04))
         a.start(self.grid)
         
     def pop(self, text, pos, col):
